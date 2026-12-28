@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="pt-AO">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Página de verificação de acesso antes de redirecionar para o Jornal de Angola." />
+  <title>Verificação de Acesso — Jornal de Angola</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: #f4f6f9;
+      color: #17202a;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      line-height: 1.5;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 32px 28px 28px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .icon-wrap {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 14px;
+      border-radius: 14px;
+      background: #eef4ff;
+      color: #1d4ed8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-wrap svg {
+      width: 28px;
+      height: 28px;
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: #475569;
+    }
+
+    .verify-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+      user-select: none;
+    }
+
+    .verify-box:hover {
+      border-color: #94a3b8;
+    }
+
+    .verify-box.is-verified {
+      border-color: #16a34a;
+      background: #f0fdf4;
+    }
+
+    .verify-box.is-error {
+      border-color: #dc2626;
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+      animation: shake 0.3s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+
+    .verify-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .check-control {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 2px solid #94a3b8;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .verify-box:hover .check-control {
+      border-color: #475569;
+    }
+
+    .check-control:focus-visible {
+      outline: 2px solid #2563eb;
+      outline-offset: 2px;
+    }
+
+    .check-control.is-loading {
+      border-color: transparent;
+      background: transparent;
+    }
+
+    .check-control.is-checked {
+      border-color: #16a34a;
+      background: #16a34a;
+      color: #ffffff;
+    }
+
+    .spinner {
+      width: 22px;
+      height: 22px;
+      border: 3px solid #dbeafe;
+      border-top-color: #2563eb;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .check-label {
+      font-size: 14px;
+      font-weight: 500;
+      color: #1e293b;
+    }
+
+    .verify-meta {
+      text-align: right;
+      flex-shrink: 0;
+      line-height: 1.2;
+    }
+
+    .verify-meta-icon {
+      width: 20px;
+      height: 20px;
+      color: #64748b;
+      margin-left: auto;
+      margin-bottom: 2px;
+      display: block;
+    }
+
+    .verify-meta-text {
+      font-size: 11px;
+      color: #64748b;
+      font-weight: 500;
+    }
+
+    .feedback {
+      min-height: 20px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      text-align: center;
+      color: #64748b;
+    }
+
+    .feedback.error {
+      color: #b91c1c;
+    }
+
+    .feedback.success {
+      color: #15803d;
+    }
+
+    .btn-primary {
+      width: 100%;
+      height: 46px;
+      border: none;
+      border-radius: 10px;
+      background: #1d4ed8;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.16s ease, transform 0.1s ease, opacity 0.16s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #1e40af;
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .btn-primary:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+      opacity: 0.78;
+    }
+
+    .btn-primary:focus-visible {
+      outline: 2px solid #2563eb;
+      outline-offset: 2px;
+    }
+
+    .destination {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 12px;
+      color: #64748b;
+      text-align: center;
+      word-break: break-all;
+    }
+
+    .destination a {
+      color: #1d4ed8;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .destination a:hover {
+      text-decoration: underline;
+    }
+
+    .noscript-msg {
+      margin-top: 14px;
+      font-size: 13px;
+      text-align: center;
+      color: #475569;
+    }
+  </style>
+</head>
+<body>
+  <main class="card" aria-labelledby="page-title">
+    <div class="header">
+      <div class="icon-wrap" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          <path d="m9 12 2 2 4-4" />
+        </svg>
+      </div>
+      <h1 id="page-title">Verificação de acesso</h1>
+      <p class="subtitle">Confirme que é uma pessoa antes de prosseguir para o Jornal de Angola.</p>
+    </div>
+
+    <div
+      id="verify-box"
+      class="verify-box"
+      role="group"
+      aria-label="Caixa de verificação humana"
+    >
+      <div class="verify-left">
+        <button
+          id="verify-checkbox"
+          type="button"
+          class="check-control"
+          role="checkbox"
+          aria-checked="false"
+          aria-labelledby="verify-label"
+        ></button>
+        <span id="verify-label" class="check-label">Não sou um robô</span>
+      </div>
+      <div class="verify-meta" aria-hidden="true">
+        <svg class="verify-meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+        </svg>
+        <div class="verify-meta-text">Verificação</div>
+      </div>
+    </div>
+
+    <p id="feedback" class="feedback" role="status" aria-live="polite">
+      Marque a caixa acima para ativar o botão Verificar.
+    </p>
+
+    <button id="submit-btn" type="button" class="btn-primary" aria-disabled="true">
+      <span>Verificar</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M5 12h14" />
+        <path d="m12 5 7 7-7 7" />
+      </svg>
+    </button>
+
+    <div class="destination">
+      Destino após verificação:
+      <a href="https://www.jornaldeangola.ao/" rel="noopener noreferrer">https://www.jornaldeangola.ao/</a>
+    </div>
+
+    <noscript>
+      <p class="noscript-msg">
+        JavaScript está desativado. Pode aceder diretamente em
+        <a href="https://www.jornaldeangola.ao/" rel="noopener noreferrer">jornaldeangola.ao</a>.
+      </p>
+    </noscript>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var TARGET_URL = 'https://www.jornaldeangola.ao/';
+      var verifyBox = document.getElementById('verify-box');
+      var checkbox = document.getElementById('verify-checkbox');
+      var label = document.getElementById('verify-label');
+      var feedback = document.getElementById('feedback');
+      var submitBtn = document.getElementById('submit-btn');
+
+      var state = 'idle'; // 'idle' | 'loading' | 'verified' | 'redirecting'
+
+      function setFeedback(text, type) {
+        feedback.textContent = text;
+        feedback.className = 'feedback' + (type ? ' ' + type : '');
+      }
+
+      function startVerification() {
+        if (state !== 'idle') return;
+        state = 'loading';
+        verifyBox.classList.remove('is-error');
+        checkbox.classList.add('is-loading');
+        checkbox.innerHTML = '<span class="spinner" aria-hidden="true"></span>';
+        label.textContent = 'A verificar...';
+        setFeedback('A confirmar a sua verificação...', '');
+
+        window.setTimeout(function () {
+          state = 'verified';
+          checkbox.classList.remove('is-loading');
+          checkbox.classList.add('is-checked');
+          checkbox.setAttribute('aria-checked', 'true');
+          checkbox.innerHTML =
+            '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+            '<polyline points="20 6 9 17 4 12"></polyline>' +
+            '</svg>';
+          verifyBox.classList.add('is-verified');
+          label.textContent = 'Verificado com sucesso';
+          submitBtn.removeAttribute('aria-disabled');
+          setFeedback('Tudo pronto. Clique em Verificar para continuar.', 'success');
+        }, 700);
+      }
+
+      verifyBox.addEventListener('click', function () {
+        startVerification();
+      });
+
+      checkbox.addEventListener('keydown', function (event) {
+        if (event.key === ' ' || event.key === 'Enter') {
+          event.preventDefault();
+          startVerification();
+        }
+      });
+
+      submitBtn.addEventListener('click', function () {
+        if (state === 'redirecting') return;
+        if (state !== 'verified') {
+          verifyBox.classList.remove('is-error');
+          void verifyBox.offsetWidth;
+          verifyBox.classList.add('is-error');
+          setFeedback('Marque a caixa "Não sou um robô" antes de continuar.', 'error');
+          checkbox.focus();
+          return;
+        }
+
+        state = 'redirecting';
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner" style="width:16px;height:16px;border-width:2px;border-color:rgba(255,255,255,0.35);border-top-color:#fff;" aria-hidden="true"></span><span>A redirecionar...</span>';
+        setFeedback('A redirecionar para jornaldeangola.ao...', 'success');
+
+        window.setTimeout(function () {
+          window.location.href = TARGET_URL;
+        }, 400);
+      });
+    })();
+  </script>
+</body>
+</html>
